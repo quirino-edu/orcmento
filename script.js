@@ -5,6 +5,8 @@ const lista = document.getElementById('lista');
 const form = document.getElementById('form');
 const texto = document.getElementById('texto');
 const valor = document.getElementById('valor');
+const btnReceita = document.getElementById('btn-receita');
+const btnDespesa = document.getElementById('btn-despesa');
 
 let transacoes = [];
 
@@ -14,24 +16,39 @@ function gerarID() {
 }
 
 // Adicionar transação
-function adicionarTransacao(e) {
-  e.preventDefault();
+function adicionarTransacao(e, tipo) {
+  // Se for chamado como handler de submit, previne comportamento padrão
+  if (e && typeof e.preventDefault === 'function') e.preventDefault();
 
-  if (texto.value.trim() === '' || valor.value.trim() === '') {
+  const descricao = texto.value.trim();
+  const valorRaw = valor.value.trim();
+
+  if (descricao === '' || valorRaw === '') {
     alert('Por favor, adicione uma descrição e um valor.');
-  } else {
-    const transacao = {
-      id: gerarID(),
-      texto: texto.value,
-      valor: +valor.value,
-    };
-
-    transacoes.push(transacao);
-    adicionarTransacaoDOM(transacao);
-    atualizarValores();
-    texto.value = '';
-    valor.value = '';
+    return;
   }
+
+  let valorNumero = Number(valorRaw);
+  if (isNaN(valorNumero)) {
+    alert('Valor inválido. Use apenas números, ex: 500 ou -200');
+    return;
+  }
+
+  // Força o sinal conforme o botão clicado (se informado).
+  if (tipo === 'despesa' && valorNumero > 0) valorNumero = -valorNumero;
+  if (tipo === 'receita' && valorNumero < 0) valorNumero = -valorNumero;
+
+  const transacao = {
+    id: gerarID(),
+    texto: descricao,
+    valor: valorNumero,
+  };
+
+  transacoes.push(transacao);
+  adicionarTransacaoDOM(transacao);
+  atualizarValores();
+  texto.value = '';
+  valor.value = '';
 }
 
 // Adicionar transações ao DOM (histórico)
@@ -88,3 +105,8 @@ iniciar();
 
 // Adicionar evento de submit ao formulário
 form.addEventListener('submit', adicionarTransacao);
+
+// Se o usuário clicar nos botões "Adicionar Receita" ou "Adicionar Despesa",
+// chamamos a mesma função passando o tipo para ajustar o sinal do valor.
+if (btnReceita) btnReceita.addEventListener('click', () => adicionarTransacao(null, 'receita'));
+if (btnDespesa) btnDespesa.addEventListener('click', () => adicionarTransacao(null, 'despesa'));
