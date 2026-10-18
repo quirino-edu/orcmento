@@ -24,6 +24,34 @@ body {
   width: 350px;
 }
 
+.saldo,
+.resumo {
+  background-color: #fff;
+  box-shadow: var(--sombra-caixa);
+  border-radius: 5px;
+  margin: 20px 0;
+}
+
+.saldo {
+  padding: 20px;
+  text-align: center;
+}
+
+.resumo {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.resumo > div {
+  flex: 1;
+  text-align: center;
+}
+
+.resumo > div:first-child {
+  border-right: 1px solid #dedede;
+}
+
 h1 {
   letter-spacing: 1px;
   margin: 0;

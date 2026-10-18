@@ -56,14 +56,22 @@ function adicionarTransacaoDOM(transacao) {
   const sinal = transacao.valor < 0 ? 'menos' : 'mais';
 
   const item = document.createElement('li');
+  const textoItem = document.createElement('span');
+  const valorItem = document.createElement('span');
+  const botaoRemover = document.createElement('button');
 
   item.classList.add(sinal);
 
-  item.innerHTML = `
-    ${transacao.texto} <span>${sinal === 'menos' ? '-' : '+'}R$${Math.abs(transacao.valor).toFixed(2)}</span>
-    <button class="delete-btn" onclick="removerTransacao(${transacao.id})">x</button>
-  `;
+  textoItem.textContent = transacao.texto;
+  valorItem.textContent = `${sinal === 'menos' ? '-' : '+'}R$${Math.abs(transacao.valor).toFixed(2)}`;
 
+  botaoRemover.type = 'button';
+  botaoRemover.className = 'delete-btn';
+  botaoRemover.textContent = 'x';
+  botaoRemover.setAttribute('aria-label', `Remover transação ${transacao.texto}`);
+  botaoRemover.addEventListener('click', () => removerTransacao(transacao.id));
+
+  item.append(textoItem, valorItem, botaoRemover);
   lista.appendChild(item);
 }
 
